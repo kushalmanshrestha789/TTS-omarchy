@@ -77,10 +77,13 @@ Model/session: Kokorotts TTS app build (Rin variant)
   health/status and auto-start live-tested on Windows.
 
 ## Omarchy Shell Bar Plugin (2026-12-10)
-- New `omarchy/kokorotts.speech/` Quickshell bar-widget plugin:
-  `manifest.json` (schemaVersion 1, id `kokorotts.speech`, kinds
-  `["bar-widget"]`, barWidget.defaultSection right), `BarWidget.qml`, and
-  `i18n/en.json` (English-only catalogs via `Translations`).
+- Root-level Quickshell bar-widget plugin files (`manifest.json`,
+  `BarWidget.qml`, `i18n/en.json`), moved out of `omarchy/kokorotts.speech/`
+  so the standard `omarchy plugin add <repo-url> --enable` command works:
+  it clones the repo root and requires `manifest.json` there (no branch or
+  subdirectory support). Manifest: schemaVersion 1, id `kokorotts.speech`,
+  kinds `["bar-widget"]`, barWidget.defaultSection right, English-only
+  catalogs via `Translations`.
 - UI: `WidgetButton` speaker glyph (idle 󰓃 / speaking 󰕾 / paused 󰏤);
   left click toggles `PopupCard`, right click stops. Card: status line,
   Read selection, Read clipboard, Pause/Resume, Stop, hint. All Text uses
@@ -93,12 +96,18 @@ Model/session: Kokorotts TTS app build (Rin variant)
   while the popup is open or speech started by the widget is known playing;
   two consecutive non-playing polls clear the active state to bridge chunk
   gaps; two failed polls mark the server unavailable. Idle = no timers.
-- Installer: `install-omarchy.sh` now copies the plugin to
+- Installer: `install-omarchy.sh` copies the root `manifest.json`,
+  `BarWidget.qml` and `i18n/en.json` to
   `~/.config/omarchy/plugins/kokorotts.speech`, runs `omarchy plugin
   validate`, rescans via `omarchy-shell shell rescanPlugins`, and enables it
   with `omarchy plugin enable kokorotts.speech --section right` (skips if
   shell.json already lists it). Copy is used because Omarchy rejects
   symlinks inside plugin folders.
+- Added root `README.md` with the Omarchy install commands, including
+  `omarchy plugin add https://github.com/kushalmanshrestha789/TTS-omarchy.git
+  --enable`, plus widget controls, CLI, hotkeys, layout and tests. Modeled on
+  the community `omarchy-lock-explorer` repo, which keeps its manifest and
+  widget at the repo root.
 - Verified against omarchy `quattro` sources: `WidgetButton`/`PopupCard`/
   `BarWidget` APIs, manifest validator rules, `bar put`/`plugin enable` CLI,
   `Translations` fallback semantics, `Style` tokens, Nerd Font codepoints.
@@ -109,4 +118,15 @@ Model/session: Kokorotts TTS app build (Rin variant)
   box, so `omarchy plugin validate`, `omarchy agent look plugin`, and visual
   checks must run on Omarchy. WSL bash is non-functional here, so the
   installer script is not syntax-checked by machine.
+
+## GitHub Repo (2026-12-10)
+- Pushed `master` to https://github.com/kushalmanshrestha789/TTS-omarchy.git
+  (commit `90cc3fb`, parent `97dcc4e`), upstream set, repo pack ~3.14 MiB.
+- `app/model/kokoro_english_s2.pth` (312 MB) exceeds GitHub's 100 MB limit
+  and was removed from history with filter-branch in a temp bare clone. It
+  stays on disk untracked and is ignored by `*.pth` in `.gitignore`; fresh
+  clones must provide the weights.
+- `omarchy plugin add` clones this same repo, so the plugin installs from
+  the app repository; the widget only works once the app, model and
+  `kikiri-tts/` package exist on the machine.
 

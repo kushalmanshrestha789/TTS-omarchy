@@ -18,6 +18,9 @@ Runs on **Windows 10/11** and on **Omarchy / Arch Linux** (Hyprland + PipeWire).
 ## Layout
 ```
 kokorotts/
+├── manifest.json      # Omarchy plugin manifest (bar widget)
+├── BarWidget.qml      # Quickshell bar widget + popup card
+├── i18n/              # widget translations
 ├── app/
 │   ├── engine.py      # Kokoro inference, no GUI imports
 │   ├── gui.py         # PySide6 GUI (4 tabs + settings dialog)
@@ -32,7 +35,6 @@ kokorotts/
 ├── kikiri-tts/        # CLONE the hexgrad/kokoro fork here (kokoro/ submodule)
 ├── voices/            # DROP your custom .pt voicepacks (shape 510x1x256)
 ├── tests/             # pytest tests
-├── omarchy/           # Omarchy shell bar widget plugin (kokorotts.speech)
 ├── start-gui.sh       # Linux/Omarchy GUI launcher
 ├── run_server.sh      # Linux/Omarchy server launcher
 ├── install-omarchy.sh # Omarchy/Arch installer (deps, venv, wrappers, .desktop, bar widget)
@@ -101,11 +103,17 @@ Omarchy notes:
 - GUI and server auto-select `auto` device; `.desktop` app id is `kokorotts`.
 
 ### Omarchy bar widget
-`bash install-omarchy.sh` copies `omarchy/kokorotts.speech/` to
+The plugin manifest lives at the repository root so it installs with the
+standard Omarchy command:
+```
+omarchy plugin add https://github.com/kushalmanshrestha789/TTS-omarchy.git --enable
+```
+`bash install-omarchy.sh` copies `manifest.json`, `BarWidget.qml` and
+`i18n/en.json` from the repo root to
 `~/.config/omarchy/plugins/kokorotts.speech` and, when `omarchy-shell` is
 running, enables it in the bar's right section:
 ```
-omarchy plugin validate omarchy/kokorotts.speech   # manifest check
+omarchy plugin validate ~/.config/omarchy/plugins/kokorotts.speech
 omarchy plugin enable kokorotts.speech --section right
 ```
 - Left click opens the card: Read selection, Read clipboard, Pause/Resume,

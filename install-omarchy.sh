@@ -130,15 +130,17 @@ command -v update-desktop-database >/dev/null 2>&1 \
 say "Installed desktop entry: $APP_DIR/kokorotts.desktop"
 
 # -- Omarchy shell bar widget ----------------------------------------------
-PLUGIN_SRC="$ROOT/omarchy/kokorotts.speech"
+# The plugin manifest lives at the repo root so the same checkout also works
+# with `omarchy plugin add https://github.com/kushalmanshrestha789/TTS-omarchy.git`.
 PLUGIN_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/kokorotts.speech"
 SHELL_JSON="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/shell.json"
 
-if [[ -d "$PLUGIN_SRC" ]]; then
+if [[ -f "$ROOT/manifest.json" && -f "$ROOT/BarWidget.qml" && -f "$ROOT/i18n/en.json" ]]; then
     if command -v omarchy >/dev/null 2>&1; then
-        mkdir -p "$(dirname "$PLUGIN_DIR")"
         rm -rf "$PLUGIN_DIR"
-        cp -R "$PLUGIN_SRC" "$PLUGIN_DIR"
+        mkdir -p "$PLUGIN_DIR/i18n"
+        cp "$ROOT/manifest.json" "$ROOT/BarWidget.qml" "$PLUGIN_DIR/"
+        cp "$ROOT/i18n/en.json" "$PLUGIN_DIR/i18n/"
         if omarchy plugin validate "$PLUGIN_DIR" >/dev/null 2>&1; then
             say "Installed bar widget plugin: $PLUGIN_DIR"
             if grep -q "kokorotts.speech" "$SHELL_JSON" 2>/dev/null; then
