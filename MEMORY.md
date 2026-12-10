@@ -129,4 +129,8 @@ Model/session: Kokorotts TTS app build (Rin variant)
 - `omarchy plugin add` clones this same repo, so the plugin installs from
   the app repository; the widget only works once the app, model and
   `kikiri-tts/` package exist on the machine.
+- Added `LICENSE` (MIT, 2026, kushalmanshrestha789) and a README License
+  section. The repo is still private, so unauthenticated `omarchy plugin add`
+  on another machine fails with "Repository not found" until it is made
+  public or credentials are set up there.
 

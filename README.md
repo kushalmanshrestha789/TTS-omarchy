@@ -102,6 +102,7 @@ o.bind("SUPER + ALT + SHIFT + S", "Kokorotts: stop speech", "kokorotts-say stop"
 
 ```
 TTS-omarchy/
+├── LICENSE              # MIT
 ├── manifest.json        # Omarchy plugin manifest (id: kokorotts.speech)
 ├── BarWidget.qml        # Quickshell bar widget and popup card
 ├── i18n/en.json         # widget strings
@@ -121,3 +122,8 @@ TTS-omarchy/
 ```sh
 python -m pytest tests -q
 ```
+
+## License
+
+[MIT](LICENSE)
+
