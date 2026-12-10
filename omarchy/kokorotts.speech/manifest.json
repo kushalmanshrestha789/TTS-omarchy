@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "kokorotts.speech",
+  "name": "Kokorotts Speech",
+  "version": "1.0.0",
+  "author": "Kokorotts",
+  "description": "Read selections and the clipboard aloud with the Kokorotts offline text-to-speech server.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Kokorotts",
+    "description": "Offline text to speech: read selection, clipboard, pause and stop",
+    "category": "Audio",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

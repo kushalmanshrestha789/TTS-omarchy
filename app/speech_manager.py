@@ -6,8 +6,10 @@ keeping the robust pieces: config-driven voices, sentence chunking,
 a generation queue on a worker thread, a playback queue on another worker
 thread, and system-volume ducking during speech.
 
-Backend selection: pygame (rich control) or winsound (stdlib, Windows-only).
-"auto" tries pygame, falls back to winsound.
+Backends: ``pw-play`` (PipeWire — the Omarchy/Arch Linux default),
+``sounddevice`` (PortAudio), ``pygame``, and Windows-only ``winsound``.
+"auto" picks a working backend for the current platform.
+Ducking: WirePlumber (wpctl) or PulseAudio (pactl) on Linux, pycaw on Windows.
 """
 
 from __future__ import annotations
@@ -17,16 +19,25 @@ import logging
 import os
 import queue
 import re
+import shutil
+import subprocess
+import sys
 import tempfile
 import threading
 import time
 import wave
 from pathlib import Path
+from typing import Callable
+
+# pygame prints a banner on import unless this is set first.
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 
 logger = logging.getLogger("kokorotts.speech")
 
 SAMPLE_RATE = 24000
 _SHUTDOWN = object()  # sentinel for worker shutdown
+
+ALL_BACKENDS = ("pw-play", "sounddevice", "pygame", "winsound")
 
 
 def _resolve_config_path(explicit: Path | None) -> Path:
@@ -39,29 +50,229 @@ def _resolve_config_path(explicit: Path | None) -> Path:
     return here / "kokorotts_config.json"
 
 
+def _platform(platform: str | None = None) -> str:
+    return platform or sys.platform
+
+
+def backend_candidates(
+    platform: str | None = None,
+    which: Callable[[str], str | None] | None = None,
+) -> list[str]:
+    """Backend preference order for a platform ("auto" mode)."""
+    plat = _platform(platform)
+    which = which or shutil.which
+    if plat.startswith("win"):
+        return ["winsound", "pygame"]
+    if plat.startswith("linux"):
+        order: list[str] = []
+        if which("pw-play"):
+            order.append("pw-play")
+        order.extend(["sounddevice", "pygame"])
+        return order
+    return ["sounddevice", "pygame"]
+
+
+def backend_available(
+    name: str,
+    platform: str | None = None,
+    which: Callable[[str], str | None] | None = None,
+) -> bool:
+    """True if `name` can actually be used on this platform right now."""
+    plat = _platform(platform)
+    which = which or shutil.which
+    if name == "winsound":
+        return plat.startswith("win")
+    if name == "pw-play":
+        return which("pw-play") is not None
+    if name == "sounddevice":
+        try:
+            import sounddevice  # noqa: F401  # type: ignore[import-not-found]
+
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+    if name == "pygame":
+        try:
+            import pygame  # noqa: F401  # type: ignore[import-not-found]
+
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+    return False
+
+
+def pick_backend(
+    preferred: str | None = None,
+    platform: str | None = None,
+    which: Callable[[str], str | None] | None = None,
+) -> str:
+    """Resolve a config value (or "auto") to a usable backend name.
+
+    A configured backend that does not exist on this platform (e.g. winsound
+    in a config copied from Windows to Omarchy) falls back to auto-detection
+    instead of failing.
+    """
+    plat = _platform(platform)
+    raw = str(preferred or "auto").strip().lower()
+    if raw != "auto" and raw in ALL_BACKENDS:
+        if backend_available(raw, plat, which):
+            return raw
+        logger.info("Audio backend %r unavailable on %s; using auto", raw, plat)
+    for name in backend_candidates(plat, which):
+        if backend_available(name, plat, which):
+            return name
+    raise ValueError(
+        "No usable audio backend found. On Omarchy install PipeWire "
+        "(pw-play) or portaudio (sounddevice)."
+    )
+
+
+# -- system volume helpers (Linux) -----------------------------------------
+def _parse_wpctl_volume(text: str) -> float | None:
+    match = re.search(r"Volume:\s*([0-9]+(?:\.[0-9]+)?)", text)
+    return float(match.group(1)) if match else None
+
+
+def _parse_pactl_volume(text: str) -> int | None:
+    match = re.search(r"(\d+)%", text)
+    return int(match.group(1)) if match else None
+
+
+def _run_quiet(cmd: list[str], timeout: float = 3.0) -> str:
+    result = subprocess.run(
+        cmd, capture_output=True, text=True, timeout=timeout, check=False
+    )
+    return result.stdout
+
+
+def _wpctl_get_volume() -> float | None:
+    try:
+        return _parse_wpctl_volume(
+            _run_quiet(["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"])
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _wpctl_set_volume(value: float) -> None:
+    percent = max(0, min(150, int(round(value * 100))))
+    subprocess.run(
+        ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", f"{percent}%"],
+        capture_output=True, timeout=3.0, check=True,
+    )
+
+
+def _pactl_get_volume() -> int | None:
+    try:
+        return _parse_pactl_volume(
+            _run_quiet(["pactl", "get-sink-volume", "@DEFAULT_SINK@"])
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _pactl_set_volume(percent: int) -> None:
+    subprocess.run(
+        ["pactl", "set-sink-volume", "@DEFAULT_SINK@", f"{percent}%"],
+        capture_output=True, timeout=3.0, check=True,
+    )
+
+
+# -- pw-play process registry (shared across instances) ---------------------
+_ACTIVE_PROCS: set[subprocess.Popen] = set()
+_PROCS_LOCK = threading.Lock()
+
+
+def _stop_active_procs() -> None:
+    with _PROCS_LOCK:
+        procs = list(_ACTIVE_PROCS)
+        _ACTIVE_PROCS.clear()
+    for proc in procs:
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:  # noqa: BLE001
+                pass
+    for proc in procs:
+        if proc.poll() is None:
+            try:
+                proc.wait(timeout=1.0)
+            except Exception:  # noqa: BLE001
+                try:
+                    proc.kill()
+                except Exception:  # noqa: BLE001
+                    pass
+
+
+def _write_wav_bytes(path: str, data: bytes) -> None:
+    with wave.open(path, "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(SAMPLE_RATE)
+        handle.writeframes(data)
+
+
 class AudioBackend:
-    """Plays a numpy int16 array via pygame mixer or winsound."""
+    """Plays a numpy int16 array via pw-play, sounddevice, pygame or winsound."""
 
     def __init__(self, name: str):
-        if name not in ("pygame", "winsound"):
+        if name not in ALL_BACKENDS:
             raise ValueError(f"Unknown backend {name!r}")
+        if name == "winsound" and not sys.platform.startswith("win"):
+            raise ValueError("winsound backend is Windows-only")
+        if name == "pw-play" and shutil.which("pw-play") is None:
+            raise ValueError("pw-play not found (install PipeWire)")
         self.name = name
         self._stream = None
+        self._proc: subprocess.Popen | None = None
         self._lock = threading.Lock()
         self._tmp_wav: str | None = None
 
     def play(self, wav: object) -> None:  # numpy array
-        if self.name == "winsound":
-            self._play_winsound(wav)
-        else:
-            self._play_pygame(wav)
-
-    def _play_pygame(self, wav: object) -> None:
         import numpy as np  # type: ignore[import-not-found]
-        import pygame  # type: ignore[import-not-found]
 
         samples = np.ascontiguousarray(np.asarray(wav).flatten()).astype("<i2")
+        if self.name == "sounddevice":
+            self._play_sounddevice(samples)
+            return
         data = samples.tobytes()
+        if self.name == "winsound":
+            self._play_winsound(data)
+        elif self.name == "pw-play":
+            self._play_pwplay(data)
+        else:
+            self._play_pygame(data)
+
+    def _play_pwplay(self, data: bytes) -> None:
+        with self._lock:
+            if self._tmp_wav is None:
+                fd, self._tmp_wav = tempfile.mkstemp(
+                    prefix="kokorotts_", suffix=".wav"
+                )
+                os.close(fd)
+            _write_wav_bytes(self._tmp_wav, data)
+            self._stop_proc()
+            self._proc = subprocess.Popen(
+                ["pw-play", self._tmp_wav],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            with _PROCS_LOCK:
+                _ACTIVE_PROCS.add(self._proc)
+
+    def _play_sounddevice(self, samples: object) -> None:
+        import sounddevice as sd  # type: ignore[import-not-found]
+
+        with self._lock:
+            try:
+                sd.stop()
+            except Exception:  # noqa: BLE001
+                pass
+            sd.play(samples, SAMPLE_RATE, blocking=False)
+
+    def _play_pygame(self, data: bytes) -> None:
+        import pygame  # type: ignore[import-not-found]
+
         with self._lock:
             if not pygame.mixer.get_init():
                 pygame.mixer.pre_init(frequency=SAMPLE_RATE, size=-16, channels=1)
@@ -69,11 +280,7 @@ class AudioBackend:
             self._stream = pygame.mixer.Sound(buffer=data)
             self._stream.play()
 
-    def _play_winsound(self, wav: object) -> None:
-        import numpy as np  # type: ignore[import-not-found]
-
-        samples = np.ascontiguousarray(np.asarray(wav).flatten()).astype("<i2")
-        data = samples.tobytes()
+    def _play_winsound(self, data: bytes) -> None:
         import io
         import winsound
 
@@ -95,17 +302,21 @@ class AudioBackend:
                     prefix="kokorotts_", suffix=".wav"
                 )
                 os.close(fd)
-            with wave.open(self._tmp_wav, "wb") as w:
-                w.setnchannels(1)
-                w.setsampwidth(2)
-                w.setframerate(SAMPLE_RATE)
-                w.writeframes(data)
+            _write_wav_bytes(self._tmp_wav, data)
             winsound.PlaySound(
                 self._tmp_wav, winsound.SND_FILENAME | winsound.SND_ASYNC
             )
 
     def is_busy(self) -> bool:
         try:
+            if self.name == "pw-play":
+                with self._lock:
+                    return self._proc is not None and self._proc.poll() is None
+            if self.name == "sounddevice":
+                import sounddevice as sd  # type: ignore[import-not-found]
+
+                stream = sd.get_stream()
+                return bool(stream is not None and stream.active)
             if self.name == "pygame" and self._stream is not None:
                 return bool(self._stream.get_busy())
             if self.name == "pygame":
@@ -118,22 +329,41 @@ class AudioBackend:
         except Exception:  # noqa: BLE001
             return False
 
+    def _stop_proc(self) -> None:
+        """Terminate this backend's pw-play process (lock already held)."""
+        proc = self._proc
+        self._proc = None
+        if proc is None:
+            return
+        with _PROCS_LOCK:
+            _ACTIVE_PROCS.discard(proc)
+        if proc.poll() is None:
+            try:
+                proc.terminate()
+            except Exception:  # noqa: BLE001
+                pass
+
     def stop(self) -> None:
         try:
             with self._lock:
-                if self.name == "pygame":
-                    try:
-                        import pygame  # type: ignore[import-not-found]
+                if self.name == "pw-play":
+                    self._stop_proc()
+                self._stream = None
+            if self.name == "pw-play":
+                _stop_active_procs()
+            elif self.name == "sounddevice":
+                import sounddevice as sd  # type: ignore[import-not-found]
 
-                        if pygame.mixer.get_init():
-                            pygame.mixer.stop()
-                    except Exception:  # noqa: BLE001
-                        pass
-                    self._stream = None
-                elif self.name == "winsound":
-                    import winsound
+                sd.stop()
+            elif self.name == "pygame":
+                import pygame  # type: ignore[import-not-found]
 
-                    winsound.PlaySound(None, winsound.SND_STOP)  # type: ignore[misc]
+                if pygame.mixer.get_init():
+                    pygame.mixer.stop()
+            elif self.name == "winsound":
+                import winsound
+
+                winsound.PlaySound(None, winsound.SND_STOP)  # type: ignore[misc]
         except Exception as exc:  # noqa: BLE001
             logger.debug("backend stop failed: %s", exc)
 
@@ -197,7 +427,7 @@ class SpeechManager:
             except ImportError:
                 from engine import KokoroEngine  # type: ignore[import-not-found,no-redef]
 
-            device = str(self.config.get("device", "cpu") or "cpu")
+            device = str(self.config.get("device", "auto") or "auto")
             offline = bool(self.config.get("offline", True))
             self.engine = KokoroEngine(device=device, offline=offline)
             self.backend = AudioBackend(self._pick_backend())
@@ -213,14 +443,7 @@ class SpeechManager:
 
     def _pick_backend(self) -> str:
         raw = str(self.config.get("audio_backend", "auto") or "auto").lower()
-        if raw in ("pygame", "winsound"):
-            return raw
-        try:
-            import pygame  # noqa: F401  # type: ignore[import-not-found]
-
-            return "pygame"
-        except Exception:  # noqa: BLE001
-            return "winsound"
+        return pick_backend(raw)
 
     # -- public API -------------------------------------------------------
     def speak(
@@ -386,38 +609,72 @@ class SpeechManager:
         Sleeps in small slices so pause/stop stay responsive.
         """
         total = max(float(seconds), 0.05)
-        if not self.config.get("ducking", {}).get("enabled", False):
+        ducking = self.config.get("ducking", {}) or {}
+        if not ducking.get("enabled", False):
             self._sleep_interruptible(total)
             return
         try:
-            level = float(self.config.get("ducking", {}).get("level", 0.2))
+            level = float(ducking.get("level", 0.2))
         except (TypeError, ValueError):
             level = 0.2
         level = max(0.0, min(0.9, level))
         try:
-            from comtypes import CLSCTX_ALL  # type: ignore[import-not-found]
-            from ctypes import POINTER, cast  # noqa: F401
-
-            from pycaw.pycaw import AudioUtilities, IAudioEndpointVolume  # type: ignore[import-not-found]
-
-            device = AudioUtilities.GetSpeakers()
-            interface = device.Activate(
-                IAudioEndpointVolume._iid_, CLSCTX_ALL, None
-            )
-            vol = cast(interface, POINTER(IAudioEndpointVolume))
-            original = float(vol.GetMasterVolumeLevelScalar())
-            ducked = max(0.0, min(1.0, original * (1.0 - level)))
-            vol.SetMasterVolumeLevelScalar(ducked, None)
-            try:
-                self._sleep_interruptible(total)
-            finally:
-                try:
-                    vol.SetMasterVolumeLevelScalar(original, None)
-                except Exception:  # noqa: BLE001
-                    logger.debug("duck restore failed")
+            restore = self._lower_system_volume(level)
         except Exception as exc:  # noqa: BLE001
             logger.debug("ducking unavailable: %s", exc)
             self._sleep_interruptible(total)
+            return
+        try:
+            self._sleep_interruptible(total)
+        finally:
+            try:
+                restore()
+            except Exception:  # noqa: BLE001
+                logger.debug("duck restore failed")
+
+    def _lower_system_volume(self, level: float) -> Callable[[], None]:
+        """Duck master volume by `level` (0-0.9); return a restore callback."""
+        if sys.platform.startswith("win"):
+            return self._lower_windows_volume(level)
+        if sys.platform.startswith("linux"):
+            return self._lower_linux_volume(level)
+        raise RuntimeError("System volume ducking is not supported here")
+
+    @staticmethod
+    def _lower_windows_volume(level: float) -> Callable[[], None]:
+        from ctypes import POINTER, cast
+
+        from comtypes import CLSCTX_ALL  # type: ignore[import-not-found]
+        from pycaw.pycaw import (  # type: ignore[import-not-found]
+            AudioUtilities,
+            IAudioEndpointVolume,
+        )
+
+        device = AudioUtilities.GetSpeakers()
+        interface = device.Activate(
+            IAudioEndpointVolume._iid_, CLSCTX_ALL, None
+        )
+        vol = cast(interface, POINTER(IAudioEndpointVolume))
+        original = float(vol.GetMasterVolumeLevelScalar())
+        ducked = max(0.0, min(1.0, original * (1.0 - level)))
+        vol.SetMasterVolumeLevelScalar(ducked, None)
+
+        def restore() -> None:
+            vol.SetMasterVolumeLevelScalar(original, None)
+
+        return restore
+
+    @staticmethod
+    def _lower_linux_volume(level: float) -> Callable[[], None]:
+        original = _wpctl_get_volume()
+        if original is not None:
+            _wpctl_set_volume(original * (1.0 - level))
+            return lambda: _wpctl_set_volume(original)
+        original_pct = _pactl_get_volume()
+        if original_pct is not None:
+            _pactl_set_volume(max(0, int(round(original_pct * (1.0 - level)))))
+            return lambda: _pactl_set_volume(original_pct)
+        raise RuntimeError("wpctl/pactl not found — is PipeWire running?")
 
     def _sleep_interruptible(self, total: float) -> None:
         end = time.monotonic() + total

@@ -157,11 +157,18 @@ class KokoroEngine:
         device: str | None = None,
         offline: bool = True,
     ):
-        self.device = device or ("cuda" if self._cuda_available() else "cpu")
+        self.device = self._resolve_device(device)
         self.offline = offline
         self._model = None
         self._pipe = None
         self.load_errors: list[str] = []
+
+    @classmethod
+    def _resolve_device(cls, device: str | None) -> str:
+        """Accept 'auto'/None and resolve to cuda when available, else cpu."""
+        if not device or device.strip().lower() == "auto":
+            return "cuda" if cls._cuda_available() else "cpu"
+        return device
 
     @staticmethod
     def _cuda_available() -> bool:

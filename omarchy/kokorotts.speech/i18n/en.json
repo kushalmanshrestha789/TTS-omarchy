@@ -1,0 +1,17 @@
+{
+  "widget.tooltip": "Kokorotts — offline text to speech",
+  "widget.tooltipSpeaking": "Kokorotts — speaking",
+  "widget.tooltipPaused": "Kokorotts — paused",
+  "card.title": "Kokorotts",
+  "card.hint": "Highlight text and choose Read selection. The speech server starts automatically on first use.",
+  "status.checking": "Checking server…",
+  "status.idle": "Ready",
+  "status.speaking": "Speaking…",
+  "status.paused": "Paused",
+  "status.unavailable": "Server unavailable",
+  "action.readSelection": "Read selection",
+  "action.readClipboard": "Read clipboard",
+  "action.pause": "Pause",
+  "action.resume": "Resume",
+  "action.stop": "Stop"
+}

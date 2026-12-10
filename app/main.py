@@ -52,6 +52,9 @@ def main() -> int:
 
         app = QApplication()
         app.setApplicationName("Kokorotts")
+        app.setApplicationDisplayName("Kokorotts")
+        # Wayland/Hyprland app_id — matches the Omarchy .desktop entry.
+        app.setDesktopFileName("kokorotts")
         window = MainWindow(engine, settings)
         if missing:
             QMessageBox.warning(

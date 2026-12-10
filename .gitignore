@@ -1,0 +1,9 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Kokoro weights are provisioned locally (see app/README.md); >100 MB.
+*.pth

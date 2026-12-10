@@ -57,3 +57,56 @@ Model/session: Kokorotts TTS app build (Rin variant)
 ## Context Truncation Log
 - 2026-10-11: Build started fresh (model/, kikiri-tts/, voices/ empty). Progress saved here to avoid loss on power outage.
 - 2026-10-11 23:45: Full scaffold complete. 12 tests pass. Blocked only on Kuma dropping assets (model weights, fork clone, voice .pt packs).
+
+## Omarchy / Linux Compatibility (2026-12-10)
+- speech_manager.py: added `pw-play` (PipeWire, Omarchy default), `sounddevice`,
+  pygame, winsound backends; auto/backend selection is platform-aware
+  (`backend_candidates`, `backend_available`, `pick_backend`); a Windows-only
+  backend in config falls back to auto. Ducking now supports wpctl (WirePlumber)
+  and pactl on Linux; pycaw remains Windows-only.
+- gui.py: playback/stop use the platform backend order instead of hardcoded winsound.
+- engine.py: device "auto"/None now resolves to cuda when available (config safe).
+- main.py: `setDesktopFileName("kokorotts")` for Wayland app_id / desktop entry match.
+- New app/cli.py (`kokorotts-say`): speak/stop/pause/resume/status/health, stdin and
+  `--selection`/`--clipboard` via wl-paste/xclip; auto-starts the server, stdlib only.
+- New: start-gui.sh, run_server.sh, install-omarchy.sh (pacman deps, uv venv py3.12,
+  CPU/CUDA torch pick, ~/.local/bin wrappers, .desktop entry), .gitignore.
+- requirements.txt: pycaw/comtypes marked win32, sounddevice marked linux.
+- kokorotts_config.json: device=auto, audio_backend=auto.
+- Tests: 31 pass (backend selection, wpctl/pactl parsing added). CLI + server
+  health/status and auto-start live-tested on Windows.
+
+## Omarchy Shell Bar Plugin (2026-12-10)
+- New `omarchy/kokorotts.speech/` Quickshell bar-widget plugin:
+  `manifest.json` (schemaVersion 1, id `kokorotts.speech`, kinds
+  `["bar-widget"]`, barWidget.defaultSection right), `BarWidget.qml`, and
+  `i18n/en.json` (English-only catalogs via `Translations`).
+- UI: `WidgetButton` speaker glyph (idle 󰓃 / speaking 󰕾 / paused 󰏤);
+  left click toggles `PopupCard`, right click stops. Card: status line,
+  Read selection, Read clipboard, Pause/Resume, Stop, hint. All Text uses
+  `Text.PlainText`; strings via `strings.t()` kept in bindings.
+- Actions call `root.bar.run("kokorotts-say ...")`:
+  `speak --selection`, `speak --clipboard`, `pause`, `resume`, `stop`.
+  CLI auto-starts the server, so the widget works from a cold start.
+- Status polling: XHR GET `http://127.0.0.1:8082/status` (port overridable
+  with `omarchy bar set kokorotts.speech port <n>`), 800ms timer runs only
+  while the popup is open or speech started by the widget is known playing;
+  two consecutive non-playing polls clear the active state to bridge chunk
+  gaps; two failed polls mark the server unavailable. Idle = no timers.
+- Installer: `install-omarchy.sh` now copies the plugin to
+  `~/.config/omarchy/plugins/kokorotts.speech`, runs `omarchy plugin
+  validate`, rescans via `omarchy-shell shell rescanPlugins`, and enables it
+  with `omarchy plugin enable kokorotts.speech --section right` (skips if
+  shell.json already lists it). Copy is used because Omarchy rejects
+  symlinks inside plugin folders.
+- Verified against omarchy `quattro` sources: `WidgetButton`/`PopupCard`/
+  `BarWidget` APIs, manifest validator rules, `bar put`/`plugin enable` CLI,
+  `Translations` fallback semantics, `Style` tokens, Nerd Font codepoints.
+- Local checks: manifest validator rules simulated (PASS), all 15 translation
+  keys present, `Text.PlainText` everywhere, qmllint syntax pass (unresolved
+  qs.* imports expected off-Omarchy), Python tests 31 pass.
+- Not validated locally: no Omarchy/Quickshell/shell CLI on this Windows
+  box, so `omarchy plugin validate`, `omarchy agent look plugin`, and visual
+  checks must run on Omarchy. WSL bash is non-functional here, so the
+  installer script is not syntax-checked by machine.
+

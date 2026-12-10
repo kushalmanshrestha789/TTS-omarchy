@@ -52,7 +52,8 @@ logger = logging.getLogger("kokorotts.gui")
 # Shared design tokens (explicit so the model can't drift)
 # ---------------------------------------------------------------------------
 DESIGN_TOKENS = {
-    "font_family": "Segoe UI",
+    # Cross-platform stack: Segoe UI (Windows), Inter (Omarchy), Cantarell, Noto.
+    "font_family": "Segoe UI, Inter, Cantarell, Noto Sans, sans-serif",
     "font_size": 10,
     "margins": 12,
     "spacing": 8,
@@ -90,20 +91,36 @@ def _apply_gain(wav, volume: float):
 
 
 def _play_wav(wav) -> None:
-    """Play int16 audio via winsound (preferred) else pygame mixer."""
+    """Play int16 audio via the best backend for this platform.
+
+    Windows: winsound, then pygame. Linux/Omarchy: pw-play (PipeWire),
+    sounddevice, then pygame.
+    """
     try:
         try:
-            from .speech_manager import AudioBackend  # type: ignore[import-not-found]
+            from .speech_manager import (  # type: ignore[import-not-found]
+                ALL_BACKENDS,
+                AudioBackend,
+                backend_candidates,
+            )
         except ImportError:
-            from speech_manager import AudioBackend  # type: ignore[import-not-found,no-redef]
+            from speech_manager import (  # type: ignore[import-not-found,no-redef]
+                ALL_BACKENDS,
+                AudioBackend,
+                backend_candidates,
+            )
 
-        try:
-            backend = AudioBackend("winsound")
-            backend.play(wav)
-            return
-        except Exception:  # noqa: BLE001
-            backend = AudioBackend("pygame")
-            backend.play(wav)
+        errors: list[str] = []
+        order = backend_candidates()
+        for name in order + [n for n in ALL_BACKENDS if n not in order]:
+            try:
+                AudioBackend(name).play(wav)
+                return
+            except Exception as exc:  # noqa: BLE001
+                errors.append(f"{name}: {exc}")
+        raise KokoroEngineError("Playback failed: " + "; ".join(errors))
+    except KokoroEngineError:
+        raise
     except Exception as exc:  # noqa: BLE001
         raise KokoroEngineError(f"Playback failed: {exc}") from exc
 
@@ -111,11 +128,17 @@ def _play_wav(wav) -> None:
 def _stop_audio() -> None:
     try:
         try:
-            from .speech_manager import AudioBackend  # type: ignore[import-not-found]
+            from .speech_manager import (  # type: ignore[import-not-found]
+                ALL_BACKENDS,
+                AudioBackend,
+            )
         except ImportError:
-            from speech_manager import AudioBackend  # type: ignore[import-not-found,no-redef]
+            from speech_manager import (  # type: ignore[import-not-found,no-redef]
+                ALL_BACKENDS,
+                AudioBackend,
+            )
 
-        for name in ("winsound", "pygame"):
+        for name in ALL_BACKENDS:
             try:
                 AudioBackend(name).stop()
             except Exception:  # noqa: BLE001

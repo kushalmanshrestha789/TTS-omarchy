@@ -1,4 +1,4 @@
-# Kokorotts — CPU-only install
+# Kokorotts — desktop app dependencies (Windows, Linux/Omarchy)
 PySide6>=6.5.0
 numpy>=1.26.0
 soundfile>=0.12.1
@@ -17,15 +17,23 @@ spacy
 # Server + audio-backend mechanism (ported from TTS_App)
 pygame>=2.5.0
 requests>=2.31.0
-pycaw>=20240411
-comtypes>=1.4.5
 
-# NOTE: torch wheels. For a CUDA RTX 3060, replace the plain `torch>=2.4.0`
-# line with a CUDA build, e.g.:
-#   --index-url https://download.pytorch.org/whl/cu121
+# Windows-only playback/ducking
+pycaw>=20240411; sys_platform == "win32"
+comtypes>=1.4.5; sys_platform == "win32"
+
+# Linux/Omarchy playback (PortAudio; pw-play via PipeWire is preferred).
+# Arch/Omarchy system package: portaudio
+sounddevice>=0.4.6; sys_platform == "linux"
+
+# NOTE: torch wheels. On Omarchy the installer (install-omarchy.sh) picks the
+# CPU or CUDA wheel automatically. For a CUDA RTX 3060 on Windows, replace the
+# plain `torch>=2.4.0` line with a CUDA build, e.g.:
+#   --index-url https://download.pytorch.org/whl/cu126
 #   torch>=2.4.0
-# CPU-only (this machine): stock torch wheel is fine.
+# CPU-only: stock torch wheel is fine.
 
-# Audio backend: pygame (rich control) or winsound (stdlib, Windows-only).
-# pycaw/comtypes drive system-volume ducking during speech; set
-# "audio_backend": "winsound" in kokorotts_config.json if pygame misbehaves.
+# Audio backends by platform:
+#   Windows        -> winsound (stdlib) or pygame
+#   Linux/Omarchy  -> pw-play (PipeWire, Omarchy default), sounddevice, pygame
+# Ducking: pycaw (Windows), wpctl/WirePlumber or pactl (Linux).

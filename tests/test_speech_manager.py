@@ -1,21 +1,23 @@
 """SpeechManager unit tests (no model weights, no audio hardware).
 
 Run: pytest tests/test_speech_manager.py
-Covers: volume math, chunking, voice resolution, safe stop/pause, empty-text.
+Covers: volume math, chunking, voice resolution, safe stop/pause, empty-text,
+and platform-aware audio backend selection / Linux ducking parsers.
 """
 
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
+import speech_manager as sm  # type: ignore[import-not-found]  # noqa: E402
 from speech_manager import SpeechManager  # type: ignore[import-not-found]  # noqa: E402
 
 
 def _manager(tmp_path, **cfg):
     p = tmp_path / "cfg.json"
-    import json
 
     base = {
         "default_voice": "af_heart.pt",
@@ -23,7 +25,7 @@ def _manager(tmp_path, **cfg):
         "default_volume": 0.85,
         "voices": {"af_heart": "voices/af_heart.pt"},
         "chunking": {"max_chars": 500, "hard_stop": False},
-        "audio_backend": "winsound",
+        "audio_backend": "auto",
         "ducking": {"enabled": False},
     }
     base.update(cfg)
@@ -94,10 +96,73 @@ def test_speak_empty_raises(tmp_path):
     m.engine = object()
     from speech_manager import AudioBackend
 
-    m.backend = AudioBackend("winsound")
+    m.backend = AudioBackend("pygame")
     try:
         m.speak("   ")
     except ValueError as exc:
         assert "Empty" in str(exc)
     else:  # noqa: PT012
         raise AssertionError("expected ValueError")
+
+
+# ---------------------------------------------------------------------------
+# Omarchy / Linux support: backend detection + ducking parsers
+# ---------------------------------------------------------------------------
+def test_backend_candidates_windows():
+    assert sm.backend_candidates("win32", which=lambda _n: None) == [
+        "winsound",
+        "pygame",
+    ]
+
+
+def test_backend_candidates_linux_prefers_pw_play():
+    def which(name):
+        return "/usr/bin/pw-play" if name == "pw-play" else None
+
+    order = sm.backend_candidates("linux", which=which)
+    assert order[0] == "pw-play"
+    assert "sounddevice" in order
+    assert "pygame" in order
+    assert "winsound" not in order
+
+
+def test_pick_backend_falls_back_from_winsound_on_linux(monkeypatch):
+    monkeypatch.setattr(
+        sm, "backend_available",
+        lambda name, platform=None, which=None: name != "winsound",
+    )
+
+    def which(name):
+        return "/usr/bin/pw-play" if name == "pw-play" else None
+
+    assert sm.pick_backend("winsound", platform="linux", which=which) == "pw-play"
+
+
+def test_pick_backend_honors_configured_when_available(monkeypatch):
+    monkeypatch.setattr(
+        sm, "backend_available", lambda name, platform=None, which=None: True
+    )
+    assert sm.pick_backend("pygame", platform="linux") == "pygame"
+
+
+def test_winsound_rejected_off_windows(monkeypatch):
+    monkeypatch.setattr(sm.sys, "platform", "linux")
+    try:
+        sm.AudioBackend("winsound")
+    except ValueError as exc:
+        assert "Windows" in str(exc)
+    else:  # noqa: PT012
+        raise AssertionError("expected ValueError")
+
+
+def test_parse_wpctl_volume():
+    assert sm._parse_wpctl_volume("Volume: 0.85") == 0.85
+    assert sm._parse_wpctl_volume("Volume: 0.30 [MUTED]") == 0.30
+    assert sm._parse_wpctl_volume("garbage") is None
+
+
+def test_parse_pactl_volume():
+    assert sm._parse_pactl_volume(
+        "Volume: front-left: 65536 / 85% / -4.23 dB, front-right: 65536 / 85%"
+    ) == 85
+    assert sm._parse_pactl_volume("garbage") is None
