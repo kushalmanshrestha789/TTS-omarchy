@@ -1,0 +1,31 @@
+# Kokorotts — CPU-only install
+PySide6>=6.5.0
+numpy>=1.26.0
+soundfile>=0.12.1
+torch>=2.4.0
+
+# Kokoro pipeline deps (per build.md — needed for KPipeline offline)
+transformers
+phonemizer
+misaki
+num2words
+addict
+espeakng-loader
+loguru
+spacy
+
+# Server + audio-backend mechanism (ported from TTS_App)
+pygame>=2.5.0
+requests>=2.31.0
+pycaw>=20240411
+comtypes>=1.4.5
+
+# NOTE: torch wheels. For a CUDA RTX 3060, replace the plain `torch>=2.4.0`
+# line with a CUDA build, e.g.:
+#   --index-url https://download.pytorch.org/whl/cu121
+#   torch>=2.4.0
+# CPU-only (this machine): stock torch wheel is fine.
+
+# Audio backend: pygame (rich control) or winsound (stdlib, Windows-only).
+# pycaw/comtypes drive system-volume ducking during speech; set
+# "audio_backend": "winsound" in kokorotts_config.json if pygame misbehaves.

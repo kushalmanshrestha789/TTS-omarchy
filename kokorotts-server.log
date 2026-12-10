@@ -1,0 +1,159 @@
+2026-10-12 10:49:48,125 INFO kokorotts.server: Kokorotts server listening on http://127.0.0.1:18082
+2026-10-12 10:49:48,666 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-12 10:49:56,694 INFO kokorotts.server: 127.0.0.1 - "GET /stop HTTP/1.1" 200 -
+2026-10-12 10:49:56,698 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-12 10:50:02,709 INFO kokorotts.server: 127.0.0.1 - "GET /stop HTTP/1.1" 200 -
+2026-10-12 11:22:55,005 INFO kokorotts.server: 127.0.0.1 - "GET / HTTP/1.1" 404 -
+2026-10-12 11:22:55,040 INFO kokorotts.server: 127.0.0.1 - "GET /favicon.ico HTTP/1.1" 404 -
+2026-10-15 07:34:03,327 INFO kokorotts.server: Kokorotts server listening on http://127.0.0.1:8082
+2026-10-15 07:35:19,127 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-15 07:35:51,950 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-15 07:35:56,792 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-15 07:35:56,792 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-15 07:35:56,792 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 12:39:54,101 INFO kokorotts.server: Kokorotts server listening on http://127.0.0.1:8082
+2026-10-26 12:43:51,166 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 12:44:02,948 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 12:44:29,705 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 12:44:29,706 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:03:25,658 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 13:03:25,666 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:16:31,562 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 13:16:31,563 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:16:31,564 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:17:23,731 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 13:17:23,732 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:43:03,394 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 13:43:03,399 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:43:03,400 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:53:06,566 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 13:53:06,567 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:53:06,567 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:53:06,568 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:53:06,568 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:59:56,045 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 13:59:56,046 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:59:56,046 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 13:59:56,046 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:04:46,601 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:04:46,601 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:06:42,987 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:06:42,988 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:16:58,889 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:16:58,904 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:22:12,376 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:22:12,386 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:22:12,388 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:22:12,388 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:25:26,562 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:25:26,563 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:25:26,563 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:25:26,563 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:26:27,279 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:26:27,280 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:58:26,870 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:58:26,870 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:58:26,871 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 14:59:53,308 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 14:59:53,308 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-26 15:00:48,783 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-26 15:00:48,783 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:03:07,223 INFO kokorotts.server: Kokorotts server listening on http://127.0.0.1:8082
+2026-10-27 17:04:47,007 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:05:20,966 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:06:14,044 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:06:14,045 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:06:14,045 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:07:07,565 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:07:07,565 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:07:42,103 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:07:42,103 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:07:42,104 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:08:07,253 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:08:07,253 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:08:13,608 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:08:13,608 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:08:24,077 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:08:24,078 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:09:11,170 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:09:11,170 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:09:15,948 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:09:15,948 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:09:34,141 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:09:34,141 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:09:58,209 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:09:58,209 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:10:16,171 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:10:16,172 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:10:33,452 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:10:33,452 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:10:46,728 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:10:46,728 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:10:46,728 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:10:46,728 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:10:47,824 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:10:47,825 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:11:33,225 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:11:33,225 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:11:55,905 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:11:55,905 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:13:17,525 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:13:17,525 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:13:34,482 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:13:34,483 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:13:53,637 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:13:53,637 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:14:16,151 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:14:16,151 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:14:20,063 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:14:20,063 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+2026-10-27 17:14:38,147 INFO kokorotts.server: 127.0.0.1 - "POST /speak HTTP/1.1" 200 -
+2026-10-27 17:14:38,147 ERROR kokorotts.speech: gen failed: Voice 'rin.pt' not found in voices. Available: af_heart.pt, af_rin_mix50.pt, af_rin_s3.pt
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54702)
+Traceback (most recent call last):
+  File "C:\Program Files\Python313\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Program Files\Python313\Lib\http\server.py", line 438, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\Python313\Lib\http\server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Program Files\Python313\Lib\socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+----------------------------------------
+2026-10-27 17:20:03,902 INFO kokorotts.server: Kokorotts server listening on http://127.0.0.1:8082
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 56653)
+Traceback (most recent call last):
+  File "C:\Program Files\Python313\Lib\socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\Python313\Lib\socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "C:\Program Files\Python313\Lib\http\server.py", line 438, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Program Files\Python313\Lib\http\server.py", line 404, in handle_one_request
+    self.raw_requestline = self.rfile.readline(65537)
+                           ~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Program Files\Python313\Lib\socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+----------------------------------------
+2026-10-27 18:25:19,143 INFO kokorotts.server: Kokorotts server listening on http://127.0.0.1:8082

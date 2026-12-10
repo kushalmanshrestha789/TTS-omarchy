@@ -1,0 +1,25 @@
+{
+  "enabled": true,
+  "port": 8082,
+  "device": "cpu",
+  "offline": true,
+  "default_voice": "af_heart.pt",
+  "default_speed": 1.0,
+  "default_volume": 0.85,
+  "voices": {
+    "af_heart": "voices/af_heart.pt",
+    "Laila": "voices/Laila.pt",
+    "Hathi": "voices/Hathi.pt"
+  },
+  "chunking": {
+    "skip_code_blocks": true,
+    "max_chars": 500,
+    "hard_stop": false
+  },
+  "audio_backend": "winsound",
+  "ducking": {
+    "enabled": true,
+    "level": 0.2
+  },
+  "auto_start_server": true
+}

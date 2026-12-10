@@ -1,0 +1,11 @@
+{
+  "device": "auto",
+  "offline": true,
+  "default_voice": "af_heart.pt",
+  "default_speed": 1.0,
+  "default_volume": 0.85,
+  "batch_threads": 2,
+  "batch_max_duration": 60.0,
+  "history_enabled": true,
+  "theme": "system"
+}
