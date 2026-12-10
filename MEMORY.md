@@ -73,8 +73,9 @@ Model/session: Kokorotts TTS app build (Rin variant)
   CPU/CUDA torch pick, ~/.local/bin wrappers, .desktop entry), .gitignore.
 - requirements.txt: pycaw/comtypes marked win32, sounddevice marked linux.
 - kokorotts_config.json: device=auto, audio_backend=auto.
-- Tests: 31 pass (backend selection, wpctl/pactl parsing added). CLI + server
-  health/status and auto-start live-tested on Windows.
+- Tests: 34 pass after the voice-list and CLI toggle additions (backend
+  selection, wpctl/pactl parsing, settings roundtrip, engine, `/voices`).
+  CLI + server health/status and auto-start live-tested on Windows.
 
 ## Omarchy Shell Bar Plugin (2026-12-10)
 - Root-level Quickshell bar-widget plugin files (`manifest.json`,
@@ -86,11 +87,24 @@ Model/session: Kokorotts TTS app build (Rin variant)
   catalogs via `Translations`.
 - UI: `WidgetButton` speaker glyph (idle 󰓃 / speaking 󰕾 / paused 󰏤);
   left click toggles `PopupCard`, right click stops. Card: status line,
-  Read selection, Read clipboard, Pause/Resume, Stop, hint. All Text uses
+  voice chips, Read selection, Read clipboard, Read screen area (OCR via
+  `omarchy-capture-text`), Pause/Resume, Stop, hint. All Text uses
   `Text.PlainText`; strings via `strings.t()` kept in bindings.
+- Voice selection: server `GET /voices` returns the `.pt` filenames from
+  `voices/` plus the configured default; the widget fetches it when the card
+  opens (no idle polling), highlights the active chip, passes
+  `--voice <file>` to `kokorotts-say`, and persists the choice with
+  `omarchy bar set kokorotts.speech voice <file>`.
+- Toggle playback: `kokorotts-say speak --toggle` checks `/status` and calls
+  `/stop` when playing/paused, otherwise queues the new text immediately.
+  Docs bind `SUPER + ALT + S` to `speak --selection --toggle`; plain `ALT + S`
+  is documented as an alternative. Plugin version bumped to 1.1.0.
 - Actions call `root.bar.run("kokorotts-say ...")`:
-  `speak --selection`, `speak --clipboard`, `pause`, `resume`, `stop`.
-  CLI auto-starts the server, so the widget works from a cold start.
+  `speak --selection`, `speak --clipboard`, `speak --clipboard --voice ...`,
+  `pause`, `resume`, `stop`, plus the OCR screen-area action. Speech actions
+  append `|| omarchy-notification-send ...` so a missing app or failed start
+  is visible instead of silent. CLI auto-starts the server, so the widget
+  works from a cold start.
 - Status polling: XHR GET `http://127.0.0.1:8082/status` (port overridable
   with `omarchy bar set kokorotts.speech port <n>`), 800ms timer runs only
   while the popup is open or speech started by the widget is known playing;
@@ -111,9 +125,16 @@ Model/session: Kokorotts TTS app build (Rin variant)
 - Verified against omarchy `quattro` sources: `WidgetButton`/`PopupCard`/
   `BarWidget` APIs, manifest validator rules, `bar put`/`plugin enable` CLI,
   `Translations` fallback semantics, `Style` tokens, Nerd Font codepoints.
-- Local checks: manifest validator rules simulated (PASS), all 15 translation
-  keys present, `Text.PlainText` everywhere, qmllint syntax pass (unresolved
-  qs.* imports expected off-Omarchy), Python tests 31 pass.
+- Local checks: manifest validator rules simulated (PASS), all 17 translation
+  keys used/present, `Text.PlainText` everywhere, qmllint syntax pass
+  (unresolved qs.* imports expected off-Omarchy), Python tests 34 pass, live
+  `GET /voices` returned af_heart.pt / af_rin_mix50.pt / af_rin_s3.pt.
+- Canonical asset paths are `app/model/`, `app/kikiri-tts/` and
+  `app/voices/` (engine resolves relative to `app/`); README setup steps and
+  the installer's missing-assets check were corrected to match. The
+  repo-root `model/`, `kikiri-tts/` and `voices/` are leftover duplicates and
+  are unused by the app; extra root voicepacks only become selectable after
+  copying them into `app/voices/`.
 - Not validated locally: no Omarchy/Quickshell/shell CLI on this Windows
   box, so `omarchy plugin validate`, `omarchy agent look plugin`, and visual
   checks must run on Omarchy. WSL bash is non-functional here, so the
@@ -121,7 +142,10 @@ Model/session: Kokorotts TTS app build (Rin variant)
 
 ## GitHub Repo (2026-12-10)
 - Pushed `master` to https://github.com/kushalmanshrestha789/TTS-omarchy.git
-  (commit `90cc3fb`, parent `97dcc4e`), upstream set, repo pack ~3.14 MiB.
+  (initial `90cc3fb`; later `372704b` moved the plugin to the repo root and
+  added the README, `a2bff72` added the MIT license), upstream set.
+- The voice selector + screen-area + toggle changes (plugin 1.1.0) are the
+  next commit after local validation; docs live in the root README.
 - `app/model/kokoro_english_s2.pth` (312 MB) exceeds GitHub's 100 MB limit
   and was removed from history with filter-branch in a temp bare clone. It
   stays on disk untracked and is ignored by `*.pth` in `.gitignore`; fresh

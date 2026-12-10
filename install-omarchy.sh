@@ -163,9 +163,9 @@ fi
 
 # -- asset check ------------------------------------------------------------
 missing_assets=()
-[[ -f "$ROOT/model/kokoro_english_s2.pth" ]] || missing_assets+=("model/kokoro_english_s2.pth")
-[[ -f "$ROOT/model/config.json" ]] || missing_assets+=("model/config.json")
-[[ -f "$ROOT/kikiri-tts/kokoro/__init__.py" ]] || missing_assets+=("kikiri-tts/kokoro/")
+[[ -f "$ROOT/app/model/kokoro_english_s2.pth" ]] || missing_assets+=("app/model/kokoro_english_s2.pth")
+[[ -f "$ROOT/app/model/config.json" ]] || missing_assets+=("app/model/config.json")
+[[ -f "$ROOT/app/kikiri-tts/kokoro/__init__.py" ]] || missing_assets+=("app/kikiri-tts/kokoro/")
 if ((${#missing_assets[@]})); then
     warn "Missing model assets (the app will not synthesize until they are added):"
     printf '  - %s\n' "${missing_assets[@]}" >&2
@@ -182,17 +182,18 @@ Done. Launch from the Omarchy menu (Super + Space) or run:
   kokorotts-server     # HTTP control server on the configured port
   kokorotts-say speak "hello from Omarchy"
   kokorotts-say speak --selection
+  kokorotts-say speak --selection --toggle
   kokorotts-say stop
 
 The Kokorotts bar widget (speaker glyph) sits in the bar's right section:
-left click opens its card (read selection/clipboard, pause, stop) and
-right click stops speech. Enable later with:
+left click opens its card (voice chips, read selection/clipboard/screen
+area, pause, stop) and right click stops speech. Enable later with:
   omarchy plugin enable kokorotts.speech --section right
 
 Optional hotkeys — add to ~/.config/hypr/bindings.lua:
   o.bind("SUPER + SHIFT + K", "Kokorotts TTS", "${UW}$BIN_DIR/kokorotts")
-  o.bind("SUPER + ALT + S", "Kokorotts: read selection", "$BIN_DIR/kokorotts-say speak --selection")
-  o.bind("SUPER + ALT + SHIFT + S", "Kokorotts: stop speech", "$BIN_DIR/kokorotts-say stop")
+  o.bind("SUPER + ALT + S", "Kokorotts: read selection / stop", "$BIN_DIR/kokorotts-say speak --selection --toggle")
+  o.bind("SUPER + ALT + PRINT", "Kokorotts: read screen area", "omarchy-capture-text && $BIN_DIR/kokorotts-say speak --clipboard")
 
 Optional autostart of the server — add to ~/.config/hypr/autostart.lua:
   o.launch_on_start("$BIN_DIR/kokorotts-server")

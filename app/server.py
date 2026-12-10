@@ -6,6 +6,7 @@ drive playback. Endpoints match the TTS_App contract:
 
     GET  /health      -> {"status": "ok"}
     GET  /status      -> speech manager status dict
+    GET  /voices      -> {"voices": [..], "default": ..}
     GET  /playing     -> bool
     GET  /pause       -> paused
     GET  /resume      -> resumed
@@ -75,6 +76,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"status": "ok"})
         elif path == "/status":
             self._send(200, manager.status())
+        elif path == "/voices":
+            self._send(200, manager.voices_info())
         elif path == "/playing":
             self._send(200, {"playing": manager.is_playing()})
         elif path == "/pause":

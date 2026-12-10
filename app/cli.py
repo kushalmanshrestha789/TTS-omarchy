@@ -5,6 +5,7 @@ Lets hotkeys and shell pipelines drive playback without the GUI:
     kokorotts-say speak "hello there"
     wl-paste | kokorotts-say speak
     kokorotts-say speak --selection      # highlighted text (wl-clipboard)
+    kokorotts-say speak --clipboard --toggle   # stop if playing, else read
     kokorotts-say stop|pause|resume|status|health
 
 If the server is not running it is started in the background automatically
@@ -152,10 +153,25 @@ def _gather_text(args: argparse.Namespace) -> str:
     return ""
 
 
+def _is_active(base_url: str | None) -> bool:
+    """True when the server reports speech playing or paused."""
+    try:
+        status, body = _request("GET", "/status", base_url=base_url, timeout=1.0)
+    except (URLError, OSError):
+        return False
+    if status != 200 or not isinstance(body, dict):
+        return False
+    return bool(body.get("playing") or body.get("paused"))
+
+
 def _cmd_speak(args: argparse.Namespace) -> int:
+    if args.toggle and _is_active(args.url):
+        status, body = _request("GET", "/stop", base_url=args.url, timeout=10.0)
+        print(json.dumps(body, ensure_ascii=False))
+        return 0 if status == 200 else 1
     text = _gather_text(args)
     if not text:
-        print("No text given (pass arguments, pipe stdin, or use --selection).",
+        print("No text given (pass arguments, pipe stdin, or use --selection/--clipboard).",
               file=sys.stderr)
         return 2
     payload: dict = {"text": text}
@@ -200,6 +216,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="speak the highlighted (primary) selection")
     speak.add_argument("--clipboard", action="store_true",
                        help="speak the clipboard")
+    speak.add_argument("--toggle", action="store_true",
+                       help="stop current speech if playing, otherwise speak")
     speak.add_argument("--no-start", action="store_true",
                        help="do not auto-start the server")
     speak.set_defaults(func=_cmd_speak)

@@ -30,10 +30,10 @@ kokorotts/
 │   ├── speech_manager.py  # queue + playback backends + ducking
 │   ├── cli.py         # `kokorotts-say` client (speak/stop/status)
 │   ├── requirements.txt
+│   ├── model/         # DROP: config.json + kokoro_english_s2.pth
+│   ├── kikiri-tts/    # CLONE the hexgrad/kokoro fork here (kokoro/ submodule)
+│   ├── voices/        # DROP your custom .pt voicepacks (shape 510x1x256)
 │   └── outputs/       # generated WAVs
-├── model/             # DROP: config.json + kokoro_english_s2.pth
-├── kikiri-tts/        # CLONE the hexgrad/kokoro fork here (kokoro/ submodule)
-├── voices/            # DROP your custom .pt voicepacks (shape 510x1x256)
 ├── tests/             # pytest tests
 ├── start-gui.sh       # Linux/Omarchy GUI launcher
 ├── run_server.sh      # Linux/Omarchy server launcher
@@ -43,15 +43,16 @@ kokorotts/
 ```
 
 ## Setup (assets are your responsibility — the model can't download them offline)
-1. Clone the Kokoro fork into `kikiri-tts/`:
+1. Clone the Kokoro fork into `app/kikiri-tts/`:
    ```
-   git clone https://github.com/hexgrad/kokoro kikiri-tts
+   git clone https://github.com/hexgrad/kokoro app/kikiri-tts
    ```
-   The `kokoro/` package must be importable from `kikiri-tts/kokoro`.
-2. Drop your fine-tune weights at `model/kokoro_english_s2.pth` and its
+   The `kokoro/` package must be importable from `app/kikiri-tts/kokoro`.
+2. Drop your fine-tune weights at `app/model/kokoro_english_s2.pth` and its
    `config.json` (same directory).
-3. Drop custom voicepacks into `voices/` — each must be a PyTorch tensor of
-   shape **(510, 1, 256)**.
+3. Drop custom voicepacks into `app/voices/` — each must be a PyTorch tensor
+   of shape **(510, 1, 256)**. They appear in the GUI dropdown and the bar
+   widget's voice chips.
 
 ## Run (Windows)
 ```
@@ -74,6 +75,8 @@ kokorotts                      # GUI (also in the Omarchy menu)
 kokorotts-server               # HTTP control server
 kokorotts-say speak "hello"    # queue speech (starts the server if needed)
 kokorotts-say speak --selection  # read highlighted text
+kokorotts-say speak --selection --voice af_heart.pt
+kokorotts-say speak --selection --toggle  # stop if playing, else read
 kokorotts-say stop|pause|resume|status|health
 ```
 
@@ -83,11 +86,12 @@ start-gui.sh
 run_server.sh
 ```
 
-Suggested `~/.config/hypr/bindings.lua` entries:
+Suggested `~/.config/hypr/bindings.lua` entries (`SUPER + ALT + S` toggles:
+stop when speaking, otherwise read the selection immediately):
 ```lua
 o.bind("SUPER + SHIFT + K", "Kokorotts TTS", "uwsm-app -- kokorotts")
-o.bind("SUPER + ALT + S", "Kokorotts: read selection", "kokorotts-say speak --selection")
-o.bind("SUPER + ALT + SHIFT + S", "Kokorotts: stop speech", "kokorotts-say stop")
+o.bind("SUPER + ALT + S", "Kokorotts: read selection / stop", "kokorotts-say speak --selection --toggle")
+o.bind("SUPER + ALT + PRINT", "Kokorotts: read screen area", "omarchy-capture-text && kokorotts-say speak --clipboard")
 ```
 
 Omarchy notes:
@@ -116,8 +120,12 @@ running, enables it in the bar's right section:
 omarchy plugin validate ~/.config/omarchy/plugins/kokorotts.speech
 omarchy plugin enable kokorotts.speech --section right
 ```
-- Left click opens the card: Read selection, Read clipboard, Pause/Resume,
-  Stop. Right click stops speech.
+- Left click opens the card. Pick a voice from the chips (fetched from
+  `/voices`, saved with `omarchy bar set kokorotts.speech voice <file>`), then
+  Read selection, Read clipboard, Read screen area (OCR), Pause/Resume, Stop.
+  Right click stops speech.
+- The voice list comes from the `.pt` files in `app/voices/` and the default
+  from `default_voice` in `kokorotts_config.json`.
 - The widget drives `kokorotts-say`, so the server starts on first use and
   speech survives the card closing.
 - It polls `http://127.0.0.1:8082/status` only while the card is open or

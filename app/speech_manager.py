@@ -527,6 +527,32 @@ class SpeechManager:
             "play_pending": self._play_queue.qsize(),
         }
 
+    def available_voices(self) -> list[str]:
+        """Existing .pt voicepacks, by filename, from config and voices/."""
+        names: set[str] = set()
+        for paths in self.voices.values():
+            for item in paths:
+                path = Path(item)
+                if path.suffix.lower() == ".pt" and path.is_file():
+                    names.add(path.name)
+        voices_dir = Path(__file__).resolve().parent / "voices"
+        if voices_dir.is_dir():
+            names.update(
+                p.name for p in voices_dir.iterdir() if p.suffix.lower() == ".pt"
+            )
+        return sorted(names)
+
+    def voices_info(self) -> dict:
+        """Voice list for the bar widget: filenames plus a usable default."""
+        voices = self.available_voices()
+        try:
+            default = self._resolve_voice(None)
+        except ValueError:
+            default = ""
+        if default not in voices:
+            default = voices[0] if voices else ""
+        return {"voices": voices, "default": default}
+
     def is_playing(self) -> bool:
         if self.backend is None:
             return False

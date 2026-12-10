@@ -166,3 +166,11 @@ def test_parse_pactl_volume():
         "Volume: front-left: 65536 / 85% / -4.23 dB, front-right: 65536 / 85%"
     ) == 85
     assert sm._parse_pactl_volume("garbage") is None
+
+
+def test_voices_info_lists_voicepacks(tmp_path):
+    m = _manager(tmp_path)
+    info = m.voices_info()
+    assert info["default"] == "af_heart.pt"
+    assert "af_heart.pt" in info["voices"]
+    assert info["voices"] == sorted(info["voices"])
